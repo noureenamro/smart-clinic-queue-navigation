@@ -50,9 +50,18 @@ struct Patient {
 
 vector<string> getAppointmentTimes() {
     return {
-        "09:00 AM", "09:15 AM", "09:30 AM", "09:45 AM",
-        "10:00 AM", "10:15 AM", "10:30 AM", "10:45 AM",
-        "11:00 AM", "11:15 AM", "11:30 AM", "11:45 AM"
+        "09:00 AM",
+        "09:15 AM",
+        "09:30 AM",
+        "09:45 AM",
+        "10:00 AM",
+        "10:15 AM",
+        "10:30 AM",
+        "10:45 AM",
+        "11:00 AM",
+        "11:15 AM",
+        "11:30 AM",
+        "11:45 AM"
     };
 }
 
@@ -70,13 +79,16 @@ bool isValidAppointment(const string& appointment) {
 // Date validation
 // ====================================
 
-// YYYY-MM-DD
+// Date format: YYYY-MM-DD
 // Sunday = 0, Monday = 1, ..., Saturday = 6.
 // Returns -1 if invalid.
+
 int getWeekDay(const string& date) {
-    if (date.size() != 10 ||
+    if (
+        date.size() != 10 ||
         date[4] != '-' ||
-        date[7] != '-') {
+        date[7] != '-'
+        ) {
         return -1;
     }
 
@@ -94,13 +106,16 @@ int getWeekDay(const string& date) {
     int month = stoi(date.substr(5, 2));
     int day = stoi(date.substr(8, 2));
 
-    if (year < 1900 ||
+    if (
+        year < 1900 ||
         month < 1 || month > 12 ||
-        day < 1 || day > 31) {
+        day < 1 || day > 31
+        ) {
         return -1;
     }
 
     tm dateInfo = {};
+
     dateInfo.tm_year = year - 1900;
     dateInfo.tm_mon = month - 1;
     dateInfo.tm_mday = day;
@@ -111,13 +126,39 @@ int getWeekDay(const string& date) {
         return -1;
     }
 
-    if (dateInfo.tm_year != year - 1900 ||
+    if (
+        dateInfo.tm_year != year - 1900 ||
         dateInfo.tm_mon != month - 1 ||
-        dateInfo.tm_mday != day) {
+        dateInfo.tm_mday != day
+        ) {
         return -1;
     }
 
     return dateInfo.tm_wday;
+}
+
+// Today's date using the server computer's local time.
+
+string getTodayDate() {
+    time_t now = time(nullptr);
+    tm localDate = {};
+
+#ifdef _WIN32
+    localtime_s(&localDate, &now);
+#else
+    localtime_r(&now, &localDate);
+#endif
+
+    char buffer[11];
+
+    strftime(
+        buffer,
+        sizeof(buffer),
+        "%Y-%m-%d",
+        &localDate
+    );
+
+    return string(buffer);
 }
 
 // ====================================
@@ -164,18 +205,19 @@ bool isSymptomAllowedForClinic(
     int clinicId,
     const string& symptom
 ) {
-    // General symptoms are allowed for every clinic.
     const vector<string> generalSymptoms = {
         "headache",
         "fever",
         "dizziness"
     };
 
-    if (find(
-        generalSymptoms.begin(),
-        generalSymptoms.end(),
-        symptom
-    ) != generalSymptoms.end()) {
+    if (
+        find(
+            generalSymptoms.begin(),
+            generalSymptoms.end(),
+            symptom
+        ) != generalSymptoms.end()
+        ) {
         return true;
     }
 
@@ -240,23 +282,27 @@ int calculatePriority(const vector<string>& symptoms) {
     bool hasModerateSymptom = false;
 
     for (const string& symptom : symptoms) {
-        if (symptom == "chest_pain" ||
+        if (
+            symptom == "chest_pain" ||
             symptom == "breathing_difficulty" ||
             symptom == "swelling" ||
             symptom == "vomiting" ||
             symptom == "blurred_vision" ||
-            symptom == "gum_swelling") {
+            symptom == "gum_swelling"
+            ) {
             return 3;
         }
 
-        if (symptom == "fever" ||
+        if (
+            symptom == "fever" ||
             symptom == "dizziness" ||
             symptom == "palpitations" ||
             symptom == "joint_pain" ||
             symptom == "back_pain" ||
             symptom == "eye_pain" ||
             symptom == "toothache" ||
-            symptom == "gum_pain") {
+            symptom == "gum_pain"
+            ) {
             hasModerateSymptom = true;
         }
     }
@@ -361,7 +407,6 @@ HospitalGraph createHospitalGraph() {
     addConnection(graph, 3, 9, 150);
     addConnection(graph, 9, 7, 200);
     addConnection(graph, 9, 8, 200);
-
     addConnection(graph, 2, 6, 130);
     addConnection(graph, 2, 4, 100);
     addConnection(graph, 4, 7, 150);
@@ -383,8 +428,10 @@ vector<int> findShortestPath(
 ) {
     int count = static_cast<int>(graph.locations.size());
 
-    if (start < 0 || start >= count ||
-        destination < 0 || destination >= count) {
+    if (
+        start < 0 || start >= count ||
+        destination < 0 || destination >= count
+        ) {
         return {};
     }
 
@@ -407,6 +454,7 @@ vector<int> findShortestPath(
     while (!pending.empty()) {
         int currentDistance = pending.top().first;
         int currentNode = pending.top().second;
+
         pending.pop();
 
         if (currentDistance != distances[currentNode]) {
@@ -424,6 +472,7 @@ vector<int> findShortestPath(
             if (newDistance < distances[nextNode]) {
                 distances[nextNode] = newDistance;
                 previous[nextNode] = currentNode;
+
                 pending.push({ newDistance, nextNode });
             }
         }
@@ -435,9 +484,11 @@ vector<int> findShortestPath(
 
     vector<int> path;
 
-    for (int node = destination;
+    for (
+        int node = destination;
         node != -1;
-        node = previous[node]) {
+        node = previous[node]
+        ) {
         path.push_back(node);
     }
 
@@ -489,6 +540,7 @@ int main() {
     map<QueueKey, bool> bookedSlots;
 
     int nextBookingNumber = 1;
+
     mutex bookingMutex;
 
     HospitalGraph graph = createHospitalGraph();
@@ -521,6 +573,7 @@ int main() {
 
                 if (request.method == "OPTIONS") {
                     response.status = 204;
+
                     return httplib::Server::HandlerResponse::Handled;
                 }
 
@@ -602,13 +655,17 @@ int main() {
             const httplib::Request& request,
             httplib::Response& response
             ) {
-                if (!request.has_param("doctorId") ||
-                    !request.has_param("date")) {
+                if (
+                    !request.has_param("doctorId") ||
+                    !request.has_param("date")
+                    ) {
                     response.status = 400;
+
                     response.set_content(
                         R"({"error":"Doctor ID and date are required"})",
                         "application/json"
                     );
+
                     return;
                 }
 
@@ -629,10 +686,12 @@ int main() {
 
                 if (doctorId == -1) {
                     response.status = 400;
+
                     response.set_content(
                         R"({"error":"Invalid doctor"})",
                         "application/json"
                     );
+
                     return;
                 }
 
@@ -640,10 +699,23 @@ int main() {
 
                 if (weekDay == -1) {
                     response.status = 400;
+
                     response.set_content(
                         R"({"error":"Invalid date. Use YYYY-MM-DD"})",
                         "application/json"
                     );
+
+                    return;
+                }
+
+                if (date < getTodayDate()) {
+                    response.status = 400;
+
+                    response.set_content(
+                        R"({"error":"Cannot select a past date"})",
+                        "application/json"
+                    );
+
                     return;
                 }
 
@@ -679,8 +751,15 @@ int main() {
                     { "slots", slots }
                 };
 
-                response.set_header("Cache-Control", "no-store");
-                response.set_content(result.dump(), "application/json");
+                response.set_header(
+                    "Cache-Control",
+                    "no-store"
+                );
+
+                response.set_content(
+                    result.dump(),
+                    "application/json"
+                );
         }
     );
 
@@ -704,23 +783,35 @@ int main() {
                 try {
                     json data = json::parse(request.body);
 
-                    string name = data.at("name").get<string>();
-                    int clinicId = data.at("clinicId").get<int>();
-                    int doctorId = data.at("doctorId").get<int>();
-                    string date = data.at("date").get<string>();
+                    string name =
+                        data.at("name").get<string>();
+
+                    int clinicId =
+                        data.at("clinicId").get<int>();
+
+                    int doctorId =
+                        data.at("doctorId").get<int>();
+
+                    string date =
+                        data.at("date").get<string>();
+
                     string appointment =
                         data.at("appointment").get<string>();
 
                     vector<string> symptoms =
                         data.at("symptoms").get<vector<string>>();
 
-                    if (name.find_first_not_of(" \t\r\n") ==
-                        string::npos) {
+                    if (
+                        name.find_first_not_of(" \t\r\n") ==
+                        string::npos
+                        ) {
                         response.status = 400;
+
                         response.set_content(
                             R"({"error":"Patient name is required"})",
                             "application/json"
                         );
+
                         return;
                     }
 
@@ -735,18 +826,22 @@ int main() {
 
                     if (locationId == -1) {
                         response.status = 400;
+
                         response.set_content(
                             R"({"error":"Invalid clinic"})",
                             "application/json"
                         );
+
                         return;
                     }
 
                     bool validDoctor = false;
 
                     for (const Doctor& doctor : doctors) {
-                        if (doctor.id == doctorId &&
-                            doctor.clinicId == clinicId) {
+                        if (
+                            doctor.id == doctorId &&
+                            doctor.clinicId == clinicId
+                            ) {
                             validDoctor = true;
                             break;
                         }
@@ -754,10 +849,12 @@ int main() {
 
                     if (!validDoctor) {
                         response.status = 400;
+
                         response.set_content(
                             R"({"error":"Invalid doctor for this clinic"})",
                             "application/json"
                         );
+
                         return;
                     }
 
@@ -765,50 +862,70 @@ int main() {
 
                     if (weekDay == -1) {
                         response.status = 400;
+
                         response.set_content(
                             R"({"error":"Invalid date. Use YYYY-MM-DD"})",
                             "application/json"
                         );
+
+                        return;
+                    }
+
+                    if (date < getTodayDate()) {
+                        response.status = 400;
+
+                        response.set_content(
+                            R"({"error":"Cannot book an appointment in the past"})",
+                            "application/json"
+                        );
+
                         return;
                     }
 
                     if (weekDay == 5) {
                         response.status = 409;
+
                         response.set_content(
                             R"({"error":"Not available: Friday is closed"})",
                             "application/json"
                         );
+
                         return;
                     }
 
                     if (!isDoctorAvailable(doctorId, weekDay)) {
                         response.status = 409;
+
                         response.set_content(
                             R"({"error":"Not available: Doctor does not work on this day"})",
                             "application/json"
                         );
+
                         return;
                     }
 
                     if (!isValidAppointment(appointment)) {
                         response.status = 400;
+
                         response.set_content(
                             R"({"error":"Invalid appointment time"})",
                             "application/json"
                         );
+
                         return;
                     }
 
                     if (symptoms.empty()) {
                         response.status = 400;
+
                         response.set_content(
                             R"({"error":"Choose at least one symptom"})",
                             "application/json"
                         );
+
                         return;
                     }
 
-                    // Validate each symptom against the chosen clinic.
                     for (const string& symptom : symptoms) {
                         if (!isSymptomAllowedForClinic(
                             clinicId,
@@ -828,11 +945,13 @@ int main() {
                                 error.dump(),
                                 "application/json"
                             );
+
                             return;
                         }
                     }
 
                     Patient patient;
+
                     patient.name = name;
                     patient.clinicId = clinicId;
                     patient.doctorId = doctorId;
@@ -852,10 +971,12 @@ int main() {
 
                         if (bookedSlots.find(key) != bookedSlots.end()) {
                             response.status = 409;
+
                             response.set_content(
                                 R"({"error":"Not available: This time is already booked"})",
                                 "application/json"
                             );
+
                             return;
                         }
 
@@ -878,10 +999,15 @@ int main() {
                     };
 
                     response.status = 201;
-                    response.set_content(result.dump(), "application/json");
+
+                    response.set_content(
+                        result.dump(),
+                        "application/json"
+                    );
                 }
                 catch (const json::exception&) {
                     response.status = 400;
+
                     response.set_content(
                         R"({"error":"Invalid or missing booking data"})",
                         "application/json"
@@ -894,7 +1020,6 @@ int main() {
     // POST /api/doctor/patients
     //
     // doctorId, doctorName, date only.
-    // Returns all bookings for the day by priority.
     // Name and ID are not real authentication.
     // ====================================
 
@@ -919,8 +1044,10 @@ int main() {
                     bool validDoctor = false;
 
                     for (const Doctor& doctor : doctors) {
-                        if (doctor.id == doctorId &&
-                            doctor.name == doctorName) {
+                        if (
+                            doctor.id == doctorId &&
+                            doctor.name == doctorName
+                            ) {
                             validDoctor = true;
                             break;
                         }
@@ -928,19 +1055,23 @@ int main() {
 
                     if (!validDoctor) {
                         response.status = 401;
+
                         response.set_content(
                             R"({"error":"Invalid doctor name or ID"})",
                             "application/json"
                         );
+
                         return;
                     }
 
                     if (getWeekDay(date) == -1) {
                         response.status = 400;
+
                         response.set_content(
                             R"({"error":"Invalid date. Use YYYY-MM-DD"})",
                             "application/json"
                         );
+
                         return;
                     }
 
@@ -949,8 +1080,10 @@ int main() {
                     {
                         lock_guard<mutex> lock(bookingMutex);
 
-                        for (const string& appointment :
-                            getAppointmentTimes()) {
+                        for (
+                            const string& appointment :
+                            getAppointmentTimes()
+                            ) {
                             QueueKey key = {
                                 doctorId,
                                 date,
@@ -963,11 +1096,14 @@ int main() {
                                 continue;
                             }
 
-                            // Copy so bookings remain stored.
-                            PatientQueue slotPatients = queueIt->second;
+                            PatientQueue slotPatients =
+                                queueIt->second;
 
                             while (!slotPatients.empty()) {
-                                dailyPatients.push(slotPatients.top());
+                                dailyPatients.push(
+                                    slotPatients.top()
+                                );
+
                                 slotPatients.pop();
                             }
                         }
@@ -990,11 +1126,19 @@ int main() {
                         dailyPatients.pop();
                     }
 
-                    response.set_header("Cache-Control", "no-store");
-                    response.set_content(result.dump(), "application/json");
+                    response.set_header(
+                        "Cache-Control",
+                        "no-store"
+                    );
+
+                    response.set_content(
+                        result.dump(),
+                        "application/json"
+                    );
                 }
                 catch (const json::exception&) {
                     response.status = 400;
+
                     response.set_content(
                         R"({"error":"Invalid or missing doctor data"})",
                         "application/json"
@@ -1024,7 +1168,10 @@ int main() {
                         });
                 }
 
-                response.set_content(result.dump(), "application/json");
+                response.set_content(
+                    result.dump(),
+                    "application/json"
+                );
         }
     );
 
@@ -1040,9 +1187,11 @@ int main() {
             ) {
                 json result = json::array();
 
-                for (size_t from = 0;
+                for (
+                    size_t from = 0;
                     from < graph.connections.size();
-                    ++from) {
+                    ++from
+                    ) {
                     for (const Edge& edge : graph.connections[from]) {
                         if (static_cast<int>(from) < edge.destination) {
                             result.push_back({
@@ -1054,7 +1203,10 @@ int main() {
                     }
                 }
 
-                response.set_content(result.dump(), "application/json");
+                response.set_content(
+                    result.dump(),
+                    "application/json"
+                );
         }
     );
 
@@ -1068,47 +1220,66 @@ int main() {
             const httplib::Request& request,
             httplib::Response& response
             ) {
-                if (!request.has_param("from") ||
-                    !request.has_param("to")) {
+                if (
+                    !request.has_param("from") ||
+                    !request.has_param("to")
+                    ) {
                     response.status = 400;
+
                     response.set_content(
                         R"({"error":"From and to are required"})",
                         "application/json"
                     );
+
                     return;
                 }
 
-                string fromInput = request.get_param_value("from");
-                string toInput = request.get_param_value("to");
+                string fromInput =
+                    request.get_param_value("from");
 
-                int start = findLocationId(graph, fromInput);
-                int destination = findLocationId(graph, toInput);
+                string toInput =
+                    request.get_param_value("to");
+
+                int start =
+                    findLocationId(graph, fromInput);
+
+                int destination =
+                    findLocationId(graph, toInput);
 
                 if (start == -1 || destination == -1) {
                     response.status = 400;
+
                     response.set_content(
                         R"({"error":"Invalid location"})",
                         "application/json"
                     );
+
                     return;
                 }
 
                 vector<int> path =
-                    findShortestPath(graph, start, destination);
+                    findShortestPath(
+                        graph,
+                        start,
+                        destination
+                    );
 
                 if (path.empty()) {
                     response.status = 404;
+
                     response.set_content(
                         R"({"error":"No route found"})",
                         "application/json"
                     );
+
                     return;
                 }
 
                 json route = json::array();
 
                 for (int node : path) {
-                    const Location& location = graph.locations[node];
+                    const Location& location =
+                        graph.locations[node];
 
                     route.push_back({
                         { "id", location.id },
@@ -1124,24 +1295,27 @@ int main() {
                     { "route", route }
                 };
 
-                response.set_content(result.dump(), "application/json");
+                response.set_content(
+                    result.dump(),
+                    "application/json"
+                );
         }
     );
 
     // ====================================
-    // Start server
+    // Start server on port 8085
     // ====================================
 
     cout << "Starting hospital server...\n";
-    cout << "Website: http://localhost:8084/\n";
-    cout << "Clinics: http://localhost:8084/api/clinics\n";
-    cout << "Doctors: http://localhost:8084/api/doctors\n";
-    cout << "Locations: http://localhost:8084/api/locations\n";
-    cout << "Connections: http://localhost:8084/api/connections\n";
+    cout << "Website: http://localhost:8085/\n";
+    cout << "Clinics: http://localhost:8085/api/clinics\n";
+    cout << "Doctors: http://localhost:8085/api/doctors\n";
+    cout << "Locations: http://localhost:8085/api/locations\n";
+    cout << "Connections: http://localhost:8085/api/connections\n";
     cout << "Press Ctrl+C to stop the server.\n";
 
-    if (!server.listen("localhost", 8084)) {
-        cerr << "Could not start the server on port 8084.\n";
+    if (!server.listen("localhost", 8085)) {
+        cerr << "Could not start the server on port 8085.\n";
         return 1;
     }
 
